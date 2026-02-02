@@ -55,30 +55,38 @@ export default function CreateScreen() {
                 style={styles.option}
                 onPress={() => handleCreateOption('photo')}
               >
-                <View style={[styles.optionIcon, { backgroundColor: '#FFF4E6' }]}>
-                  <Ionicons name="camera" size={24} color={Colors.primary} />
+                <View style={[styles.optionIcon, { backgroundColor: `${Colors.primary}1A` }]}>
+                  <Ionicons name="camera" size={28} color={Colors.primary} />
                 </View>
-                <Text style={styles.optionTitle}>Photo Post</Text>
-                <Text style={styles.optionDescription}>Share a food photo</Text>
+                <View style={styles.optionTextContainer}>
+                  <Text style={styles.optionTitle}>Photo Post</Text>
+                  <Text style={styles.optionDescription}>Share a food photo</Text>
+                </View>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.option}
                 onPress={() => handleCreateOption('video')}
               >
-                <View style={[styles.optionIcon, { backgroundColor: '#FFF4E6' }]}>
-                  <Ionicons name="videocam" size={24} color={Colors.primary} />
+                <View style={[styles.optionIcon, { backgroundColor: `${Colors.primary}1A` }]}>
+                  <Ionicons name="videocam" size={28} color={Colors.primary} />
                 </View>
-                <Text style={styles.optionTitle}>Video Post</Text>
-                <Text style={styles.optionDescription}>Share a cooking video</Text>
+                <View style={styles.optionTextContainer}>
+                  <Text style={styles.optionTitle}>Video Post</Text>
+                  <Text style={styles.optionDescription}>Share a cooking video</Text>
+                </View>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.option}
                 onPress={() => handleCreateOption('recipe')}
               >
-                <View style={[styles.optionIcon, { backgroundColor: '#E8F5E9' }]}>
-                  <Ionicons name="book" size={24} color={Colors.green} />
+                <View style={[styles.optionIcon, { backgroundColor: `${Colors.accent}1A` }]}>
+                  <Ionicons name="book" size={28} color={Colors.accent} />
+                </View>
+                <View style={styles.optionTextContainer}>
+                  <Text style={styles.optionTitle}>Recipe</Text>
+                  <Text style={styles.optionDescription}>Share a full recipe</Text>
                 </View>
                 <Text style={styles.optionTitle}>Recipe</Text>
                 <Text style={styles.optionDescription}>Share a full recipe</Text>
@@ -102,40 +110,46 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: Colors.background,
-    borderTopLeftRadius: 24,
+    backgroundColor: Colors.card,
+    borderTopLeftRadius: 24, // rounded-t-3xl
     borderTopRightRadius: 24,
-    padding: 20,
+    padding: 24,
     paddingBottom: 40,
+    maxHeight: '80%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 20,
+    fontWeight: '600',
     color: Colors.text,
   },
   optionsContainer: {
-    gap: 16,
+    gap: 12,
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: 24,
     backgroundColor: Colors.card,
-    borderRadius: 12,
+    borderRadius: 16, // rounded-2xl
+    borderWidth: 2,
+    borderColor: Colors.border,
   },
   optionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 56,
+    height: 56,
+    borderRadius: 16, // rounded-2xl
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
+  },
+  optionTextContainer: {
+    flex: 1,
   },
   optionTitle: {
     fontSize: 16,

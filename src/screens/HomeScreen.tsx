@@ -19,6 +19,95 @@ import { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+// PostCard component to properly use hooks
+function PostCard({ post }: { post: Post }) {
+  const isPremium = post.is_premium;
+  const isSubscribed = false; // In real app, check subscription status
+  const [isLiked, setIsLiked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
+  return (
+    <View style={styles.postContainer}>
+      {/* Creator Header */}
+      <View style={styles.postHeader}>
+        <Image
+          source={{ uri: post.creator?.avatar_url || 'https://via.placeholder.com/40' }}
+          style={styles.avatar}
+        />
+        <View style={styles.userInfo}>
+          <Text style={styles.username}>{post.creator?.full_name || post.creator?.username || 'Unknown'}</Text>
+          <Text style={styles.handle}>@{post.creator?.username || 'unknown'}</Text>
+        </View>
+      </View>
+
+      {/* Media */}
+      <View style={styles.mediaContainer}>
+        {post.media_type === 'image' ? (
+          <Image source={{ uri: post.media_url }} style={styles.media} />
+        ) : (
+          <View style={styles.videoPlaceholder}>
+            <Ionicons name="play-circle" size={48} color={Colors.primary} />
+          </View>
+        )}
+
+        {isPremium && !isSubscribed && (
+          <View style={styles.premiumOverlay}>
+            <BlurView intensity={20} style={styles.blurOverlay}>
+              <TouchableOpacity style={styles.unlockButton} activeOpacity={0.8}>
+                <Ionicons name="lock-closed" size={16} color={Colors.background} />
+                <Text style={styles.unlockText}>Unlock for subscribers</Text>
+              </TouchableOpacity>
+            </BlurView>
+          </View>
+        )}
+      </View>
+
+      {/* Actions */}
+      <View style={styles.postActions}>
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => setIsLiked(!isLiked)}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={isLiked ? 'heart' : 'heart-outline'}
+              size={24}
+              color={isLiked ? Colors.primary : Colors.text}
+            />
+            <Text style={[styles.actionText, isLiked && styles.actionTextActive]}>
+              {post.likes_count}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
+            <Ionicons name="chatbubble-outline" size={24} color={Colors.text} />
+            <Text style={styles.actionText}>{post.comments_count}</Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          onPress={() => setIsSaved(!isSaved)}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name={isSaved ? 'bookmark' : 'bookmark-outline'}
+            size={24}
+            color={isSaved ? Colors.primary : Colors.text}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* Caption */}
+      <View style={styles.captionContainer}>
+        <Text style={styles.caption}>
+          <Text style={styles.captionUsername}>{post.creator?.username || 'unknown'}</Text>
+          {' '}
+          {post.caption}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -96,58 +185,7 @@ export default function HomeScreen() {
   };
 
   const renderPost = ({ item }: { item: Post }) => {
-    const isPremium = item.is_premium;
-    const isSubscribed = false; // In real app, check subscription status
-
-    return (
-      <View style={styles.postContainer}>
-        <View style={styles.postHeader}>
-          <Image
-            source={{ uri: item.creator?.avatar_url || 'https://via.placeholder.com/40' }}
-            style={styles.avatar}
-          />
-          <View style={styles.userInfo}>
-            <Text style={styles.username}>{item.creator?.username || 'Unknown'}</Text>
-            <Text style={styles.handle}>@{item.creator?.username || 'unknown'}</Text>
-          </View>
-        </View>
-
-        <View style={styles.mediaContainer}>
-          {item.media_type === 'image' ? (
-            <Image source={{ uri: item.media_url }} style={styles.media} />
-          ) : (
-            <View style={styles.videoPlaceholder}>
-              <Ionicons name="play-circle" size={48} color={Colors.primary} />
-            </View>
-          )}
-
-          {isPremium && !isSubscribed && (
-            <BlurView intensity={20} style={styles.blurOverlay}>
-              <TouchableOpacity style={styles.unlockButton}>
-                <Ionicons name="lock-closed" size={20} color={Colors.background} />
-                <Text style={styles.unlockText}>Unlock for subscribers</Text>
-              </TouchableOpacity>
-            </BlurView>
-          )}
-        </View>
-
-        <View style={styles.postActions}>
-          <View style={styles.actionRow}>
-            <Ionicons name="heart-outline" size={24} color={Colors.text} />
-            <Text style={styles.actionText}>{item.likes_count}</Text>
-            <Ionicons name="chatbubble-outline" size={24} color={Colors.text} style={styles.actionIcon} />
-            <Text style={styles.actionText}>{item.comments_count}</Text>
-          </View>
-          <Ionicons name="bookmark-outline" size={24} color={Colors.text} />
-        </View>
-
-        <Text style={styles.caption}>
-          <Text style={styles.captionUsername}>{item.creator?.username || 'unknown'}</Text>
-          {' '}
-          {item.caption}
-        </Text>
-      </View>
-    );
+    return <PostCard post={item} />;
   };
 
   return (
@@ -173,26 +211,34 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   header: {
-    padding: 20,
+    padding: 16,
+    paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
+    backgroundColor: Colors.card,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
     color: Colors.text,
   },
   listContent: {
-    paddingBottom: 20,
+    padding: 16,
+    paddingBottom: 100, // Space for bottom nav
   },
   postContainer: {
-    marginBottom: 24,
+    backgroundColor: Colors.card,
+    borderRadius: 16, // rounded-2xl
+    marginBottom: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
   },
   avatar: {
     width: 40,
@@ -228,6 +274,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  premiumOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+  },
   blurOverlay: {
     position: 'absolute',
     top: 0,
@@ -241,10 +295,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.primary,
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 12, // rounded-xl
     gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   unlockText: {
     color: Colors.background,
@@ -256,9 +315,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
   },
   actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 24,
+  },
+  actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -266,16 +330,18 @@ const styles = StyleSheet.create({
   actionText: {
     fontSize: 14,
     color: Colors.text,
-    marginRight: 16,
   },
-  actionIcon: {
-    marginLeft: 16,
+  actionTextActive: {
+    color: Colors.primary,
+  },
+  captionContainer: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   caption: {
     fontSize: 14,
     color: Colors.text,
-    paddingHorizontal: 16,
-    marginBottom: 8,
+    lineHeight: 20,
   },
   captionUsername: {
     fontWeight: '600',

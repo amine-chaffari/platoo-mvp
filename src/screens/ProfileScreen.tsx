@@ -197,7 +197,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    backgroundColor: Colors.card,
   },
   username: {
     fontSize: 20,
@@ -213,9 +216,11 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 24,
     alignItems: 'center',
+    backgroundColor: Colors.card,
   },
   avatar: {
     width: 80,
@@ -242,8 +247,10 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   profileInfo: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 16,
+    backgroundColor: Colors.card,
   },
   name: {
     fontSize: 16,
@@ -258,11 +265,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   editButton: {
-    backgroundColor: Colors.card,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    backgroundColor: Colors.muted,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 12, // rounded-xl
     alignItems: 'center',
+    marginTop: 4,
   },
   editButtonText: {
     fontSize: 14,
@@ -272,25 +280,29 @@ const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderBottomWidth: 1,
     borderColor: Colors.border,
+    backgroundColor: Colors.card,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 12,
+    flexDirection: 'row',
+    gap: 8,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
   tabActive: {
-    borderBottomWidth: 2,
     borderBottomColor: Colors.primary,
   },
   postsGrid: {
-    padding: 2,
+    padding: 1,
   },
   postItem: {
     flex: 1,
     aspectRatio: 1,
-    margin: 1,
+    margin: 0.5,
   },
   postImage: {
     width: '100%',

@@ -163,13 +163,15 @@ export default function DiscoverScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Discover</Text>
-        <TouchableOpacity
-          style={styles.searchBar}
-          onPress={() => navigation.navigate('Search')}
-        >
-          <Ionicons name="search" size={20} color={Colors.textSecondary} />
-          <Text style={styles.searchPlaceholder}>Search creators, dishes, restaurants</Text>
-        </TouchableOpacity>
+        <View style={styles.searchBarContainer}>
+          <Ionicons name="search" size={20} color={Colors.textSecondary} style={styles.searchIcon} />
+          <TouchableOpacity
+            style={styles.searchBar}
+            onPress={() => navigation.navigate('Search')}
+          >
+            <Text style={styles.searchPlaceholder}>Search creators, dishes, restaurants</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -207,10 +209,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   header: {
-    padding: 20,
+    padding: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    backgroundColor: Colors.card,
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
     color: Colors.text,
     marginBottom: 16,
@@ -218,10 +224,22 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 12,
+    backgroundColor: Colors.inputBackground,
+    borderRadius: 12, // rounded-xl
     padding: 12,
+    paddingLeft: 48,
     gap: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  searchBarContainer: {
+    position: 'relative',
+  },
+  searchIcon: {
+    position: 'absolute',
+    left: 16,
+    top: 12,
+    zIndex: 1,
   },
   searchPlaceholder: {
     fontSize: 14,
@@ -230,12 +248,12 @@ const styles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 16,
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: Colors.text,
   },
@@ -244,15 +262,20 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   creatorCard: {
-    width: 140,
+    width: 160,
     alignItems: 'center',
     marginRight: 16,
+    backgroundColor: Colors.card,
+    borderRadius: 16, // rounded-2xl
+    padding: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   creatorAvatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    marginBottom: 8,
+    marginBottom: 12,
   },
   creatorName: {
     fontSize: 14,
@@ -273,8 +296,8 @@ const styles = StyleSheet.create({
   subscribeButton: {
     backgroundColor: Colors.primary,
     paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 8, // rounded-lg
     width: '100%',
     alignItems: 'center',
   },
@@ -284,7 +307,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 100, // Space for bottom nav
   },
   dishesGrid: {
     flexDirection: 'row',
@@ -302,7 +325,7 @@ const styles = StyleSheet.create({
   dishImage: {
     width: '100%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 12, // rounded-xl
     marginBottom: 8,
   },
   dishName: {

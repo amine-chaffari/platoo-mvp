@@ -8,6 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
 import { Colors } from '../constants/colors';
 
@@ -21,7 +22,7 @@ export default function OnboardingScreen() {
       <View style={styles.content}>
         <View style={styles.logoContainer}>
           <View style={styles.logo}>
-            <Text style={styles.logoText}>🍴</Text>
+            <Ionicons name="restaurant" size={48} color={Colors.background} />
           </View>
           <Text style={styles.appName}>Platoo</Text>
           <Text style={styles.tagline}>Follow food you love</Text>
@@ -30,6 +31,7 @@ export default function OnboardingScreen() {
         <TouchableOpacity
           style={styles.continueButton}
           onPress={() => navigation.navigate('RoleSelection')}
+          activeOpacity={0.8}
         >
           <Text style={styles.continueButtonText}>Continue</Text>
         </TouchableOpacity>
@@ -45,43 +47,53 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
+    paddingBottom: 60,
   },
   logoContainer: {
     alignItems: 'center',
-    marginTop: 100,
+    maxWidth: 400,
+    gap: 32,
   },
   logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 20,
+    width: 96,
+    height: 96,
+    borderRadius: 24, // rounded-3xl equivalent
     backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-  logoText: {
-    fontSize: 40,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   appName: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
     color: Colors.primary,
-    marginBottom: 8,
+    textAlign: 'center',
   },
   tagline: {
-    fontSize: 16,
+    fontSize: 20,
     color: Colors.textSecondary,
+    textAlign: 'center',
   },
   continueButton: {
     width: '100%',
     backgroundColor: Colors.primary,
     paddingVertical: 16,
-    borderRadius: 12,
+    paddingHorizontal: 32,
+    borderRadius: 12, // rounded-xl equivalent
     alignItems: 'center',
+    marginTop: 32,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   continueButtonText: {
     color: Colors.background,

@@ -28,8 +28,8 @@ export default function RoleSelectionScreen() {
             style={styles.optionCard}
             onPress={() => navigation.navigate('Signup', { role: 'user' })}
           >
-            <View style={[styles.iconContainer, { backgroundColor: '#FFF4E6' }]}>
-              <Ionicons name="people" size={24} color={Colors.primary} />
+            <View style={[styles.iconContainer, { backgroundColor: `${Colors.primary}1A` }]}>
+              <Ionicons name="people" size={32} color={Colors.primary} />
             </View>
             <Text style={styles.optionTitle}>I'm here to explore food</Text>
             <Text style={styles.optionDescription}>
@@ -41,8 +41,8 @@ export default function RoleSelectionScreen() {
             style={styles.optionCard}
             onPress={() => navigation.navigate('Signup', { role: 'creator' })}
           >
-            <View style={[styles.iconContainer, { backgroundColor: '#E8F5E9' }]}>
-              <Ionicons name="restaurant" size={24} color={Colors.green} />
+            <View style={[styles.iconContainer, { backgroundColor: `${Colors.accent}1A` }]}>
+              <Ionicons name="restaurant" size={32} color={Colors.accent} />
             </View>
             <Text style={styles.optionTitle}>I'm a food creator</Text>
             <Text style={styles.optionDescription}>
@@ -89,8 +89,10 @@ const styles = StyleSheet.create({
   },
   optionCard: {
     backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 24,
+    borderRadius: 16, // rounded-2xl equivalent
+    padding: 32,
+    borderWidth: 2,
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -98,23 +100,25 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
+    width: 64,
+    height: 64,
+    borderRadius: 16, // rounded-2xl equivalent
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
   optionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: Colors.text,
-    marginBottom: 8,
+    marginBottom: 4,
+    textAlign: 'center',
   },
   optionDescription: {
     fontSize: 14,
     color: Colors.textSecondary,
     lineHeight: 20,
+    textAlign: 'center',
   },
   loginLink: {
     alignItems: 'center',
