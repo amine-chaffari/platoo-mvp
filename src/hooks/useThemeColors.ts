@@ -1,7 +1,32 @@
 import { useTheme } from '../contexts/ThemeContext';
 import { Colors } from '../constants/colors';
 
-export function useThemeColors() {
+export type ThemeColors = {
+  primary: string;
+  primaryDark: string;
+  background: string;
+  text: string;
+  textSecondary: string;
+  border: string;
+  card: string;
+  error: string;
+  success: string;
+  accent: string;
+  accentForeground: string;
+  secondary: string;
+  secondaryForeground: string;
+  muted: string;
+  mutedForeground: string;
+  inputBackground: string;
+  switchBackground: string;
+  // Legacy
+  orange: string;
+  green: string;
+  gray: string;
+  lightGray: string;
+};
+
+export function useThemeColors(): ThemeColors {
   const { isDark } = useTheme();
 
   return {
@@ -21,7 +46,7 @@ export function useThemeColors() {
     muted: isDark ? Colors.mutedDark : Colors.muted,
     mutedForeground: isDark ? Colors.mutedForegroundDark : Colors.mutedForeground,
     inputBackground: isDark ? Colors.inputBackgroundDark : Colors.inputBackground,
-    switchBackground: Colors.switchBackground,
+    switchBackground: isDark ? Colors.switchBackgroundDark : Colors.switchBackground,
     // Legacy
     orange: Colors.orange,
     green: Colors.green,

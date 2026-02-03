@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     zIndex: 998,
     ...Platform.select({
       web: {
-        position: 'fixed',
+        position: 'fixed' as any,
       },
     }),
   },
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     ...Platform.select({
       web: {
-        position: 'fixed',
+        position: 'fixed' as any,
         left: 0,
         top: 0,
         bottom: 0,

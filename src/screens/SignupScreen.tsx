@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -17,6 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { signUp } from '../services/supabase';
 import { RootStackParamList } from '../types';
 import { useThemeColors } from '../hooks/useThemeColors';
+import { Input, Button, Text } from '../components/ui';
+import { spacing } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type RoutePropType = RouteProp<RootStackParamList, 'Signup'>;
@@ -29,26 +29,26 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
-  const screenStyles = createStyles(colors);
 
   const role = route.params?.role || 'user';
+  const screenStyles = useMemo(() => createStyles(colors), [colors]);
 
-  const handleSignup = async () => {
+  const handleSignup = useCallback(async () => {
     if (!email || !password || !username) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
     setLoading(true);
-    const { error } = await signUp(email, password, username);
+    const result = await signUp(email, password, username);
     setLoading(false);
 
-    if (error) {
-      Alert.alert('Error', error.message);
+    if (result?.error) {
+      Alert.alert('Error', (result.error as any)?.message || 'An error occurred');
     } else {
       Alert.alert('Success', 'Account created! Please check your email to verify your account.');
     }
-  };
+  }, [email, password, username]);
 
   return (
     <SafeAreaView style={screenStyles.container}>
@@ -63,70 +63,57 @@ export default function SignupScreen() {
         </View>
 
         <View style={screenStyles.content}>
-          <Text style={screenStyles.title}>Create account</Text>
-          <Text style={screenStyles.subtitle}>
+          <Text size="4xl" weight="bold" style={screenStyles.title}>
+            Create account
+          </Text>
+          <Text size="base" color="secondary" style={screenStyles.subtitle}>
             {role === 'creator' ? 'Start sharing your food content' : 'Join the food community'}
           </Text>
 
           <View style={screenStyles.form}>
-            <View style={screenStyles.inputContainer}>
-              <Text style={screenStyles.label}>Username</Text>
-              <TextInput
-                style={screenStyles.input}
-                placeholder="Choose a username"
-                placeholderTextColor={colors.textSecondary}
-                value={username}
-                onChangeText={setUsername}
-                autoCapitalize="none"
-                autoComplete="username"
-              />
-            </View>
+            <Input
+              label="Username"
+              placeholder="Choose a username"
+              value={username}
+              onChangeText={setUsername}
+              autoCapitalize="none"
+              autoComplete="username"
+            />
 
-            <View style={screenStyles.inputContainer}>
-              <Text style={screenStyles.label}>Email</Text>
-              <TextInput
-                style={screenStyles.input}
-                placeholder="Enter your email"
-                placeholderTextColor={colors.textSecondary}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-              />
-            </View>
+            <Input
+              label="Email"
+              placeholder="Enter your email"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+            />
 
-            <View style={screenStyles.inputContainer}>
-              <Text style={screenStyles.label}>Password</Text>
-              <TextInput
-                style={screenStyles.input}
-                placeholder="Create a password"
-                placeholderTextColor={colors.textSecondary}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-            </View>
+            <Input
+              label="Password"
+              placeholder="Create a password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
 
-            <TouchableOpacity
-              style={[screenStyles.button, loading && screenStyles.buttonDisabled]}
+            <Button
+              title={loading ? 'Creating account...' : 'Sign up'}
               onPress={handleSignup}
               disabled={loading}
-            >
-              <Text style={screenStyles.buttonText}>
-                {loading ? 'Creating account...' : 'Sign up'}
-              </Text>
-            </TouchableOpacity>
+              loading={loading}
+              fullWidth
+              style={screenStyles.button}
+            />
 
-            <TouchableOpacity
-              style={screenStyles.loginLink}
+            <Button
+              title="Already have an account? Log in"
               onPress={() => navigation.navigate('Login')}
-            >
-              <Text style={screenStyles.loginLinkText}>
-                Already have an account? Log in
-              </Text>
-            </TouchableOpacity>
+              variant="ghost"
+              fullWidth
+            />
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -134,81 +121,33 @@ export default function SignupScreen() {
   );
 }
 
-const createStyles = (colors: {
-  background: string;
-  card: string;
-  border: string;
-  text: string;
-  textSecondary: string;
-  primary: string;
-}) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  header: {
-    padding: 20,
-  },
-  content: {
-    flex: 1,
-    padding: 20,
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: colors.textSecondary,
-    marginBottom: 40,
-  },
-  form: {
-    gap: 24,
-  },
-  inputContainer: {
-    gap: 8,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  input: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: colors.background,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  loginLink: {
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  loginLinkText: {
-    fontSize: 14,
-    color: colors.primary,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    keyboardView: {
+      flex: 1,
+    },
+    header: {
+      padding: spacing.xl,
+    },
+    content: {
+      flex: 1,
+      padding: spacing.xl,
+      justifyContent: 'center',
+    },
+    title: {
+      marginBottom: spacing.sm,
+    },
+    subtitle: {
+      marginBottom: spacing['4xl'],
+    },
+    form: {
+      gap: spacing['2xl'],
+    },
+    button: {
+      marginTop: spacing.sm,
+    },
+  });

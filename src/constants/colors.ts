@@ -33,6 +33,9 @@ export const Colors = {
   // Input colors
   inputBackground: '#F3F3F5',
   inputBackgroundDark: '#2D2D2D',
+  // Switch colors
+  switchBackground: '#ECECF0',
+  switchBackgroundDark: '#2D2D2D',
   // Legacy support
   orange: '#FF6B4A',
   green: '#4CAF50',

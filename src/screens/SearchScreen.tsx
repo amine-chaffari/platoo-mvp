@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TextInput,
   FlatList,
   TouchableOpacity,
 } from 'react-native';
@@ -12,9 +10,10 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../services/supabase';
-import { User, Post } from '../types';
-import { RootStackParamList } from '../types';
+import { User, Post, RootStackParamList } from '../types';
 import { useThemeColors } from '../hooks/useThemeColors';
+import { SearchInput, Text } from '../components/ui';
+import { spacing, typography } from '../theme';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -25,7 +24,7 @@ export default function SearchScreen() {
   const [creators, setCreators] = useState<User[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
 
-  const handleSearch = async (query: string) => {
+  const handleSearch = useCallback(async (query: string) => {
     setSearchQuery(query);
     if (!query.trim()) {
       setCreators([]);
@@ -96,73 +95,69 @@ export default function SearchScreen() {
     } catch (error) {
       console.error('Error searching:', error);
     }
-  };
+  }, []);
 
-  const screenStyles = createStyles(colors);
+  const screenStyles = useMemo(() => createStyles(colors), [colors]);
 
-  const renderCreator = ({ item }: { item: User }) => (
+  const renderCreator = useCallback(({ item }: { item: User }) => (
     <TouchableOpacity
       style={screenStyles.resultItem}
       onPress={() => navigation.navigate('CreatorProfile', { userId: item.id })}
+      activeOpacity={0.7}
     >
       <View style={screenStyles.resultContent}>
-        <Text style={screenStyles.resultTitle}>{item.username}</Text>
-        <Text style={screenStyles.resultSubtitle}>{item.bio || 'Food creator'}</Text>
+        <Text size="base" weight="semibold">{item.username}</Text>
+        <Text size="sm" color="secondary">{item.bio || 'Food creator'}</Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
     </TouchableOpacity>
-  );
+  ), [navigation, screenStyles, colors]);
 
-  const renderPost = ({ item }: { item: Post }) => (
-    <TouchableOpacity style={screenStyles.postResult}>
-      <Text style={screenStyles.postCaption} numberOfLines={2}>
-        {item.caption}
-      </Text>
-      <Text style={screenStyles.postCreator}>by @{item.creator?.username}</Text>
+  const renderPost = useCallback(({ item }: { item: Post }) => (
+    <TouchableOpacity style={screenStyles.postResult} activeOpacity={0.7}>
+      <Text size="sm" numberOfLines={2}>{item.caption}</Text>
+      <Text size="xs" color="secondary">by @{item.creator?.username}</Text>
     </TouchableOpacity>
-  );
+  ), [screenStyles]);
+
+  const keyExtractorCreator = useCallback((item: User) => item.id, []);
+  const keyExtractorPost = useCallback((item: Post) => item.id, []);
 
   return (
     <SafeAreaView style={screenStyles.container}>
       <View style={screenStyles.header}>
-        <View style={screenStyles.searchContainer}>
-          <Ionicons name="search" size={20} color={colors.textSecondary} />
-          <TextInput
-            style={screenStyles.searchInput}
-            placeholder="Search creators, dishes, restaurants"
-            placeholderTextColor={colors.textSecondary}
-            value={searchQuery}
-            onChangeText={handleSearch}
-            autoFocus
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => handleSearch('')}>
-              <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
-          )}
-        </View>
+        <SearchInput
+          value={searchQuery}
+          onChangeText={handleSearch}
+          placeholder="Search creators, dishes, restaurants"
+          autoFocus
+        />
       </View>
 
       {searchQuery.length > 0 && (
         <View style={screenStyles.results}>
           {creators.length > 0 && (
             <>
-              <Text style={screenStyles.sectionTitle}>Creators</Text>
+              <Text size="lg" weight="semibold" style={screenStyles.sectionTitle}>
+                Creators
+              </Text>
               <FlatList
                 data={creators}
                 renderItem={renderCreator}
-                keyExtractor={(creator) => creator.id}
+                keyExtractor={keyExtractorCreator}
                 scrollEnabled={false}
               />
             </>
           )}
           {posts.length > 0 && (
             <>
-              <Text style={screenStyles.sectionTitle}>Posts</Text>
+              <Text size="lg" weight="semibold" style={screenStyles.sectionTitle}>
+                Posts
+              </Text>
               <FlatList
                 data={posts}
                 renderItem={renderPost}
-                keyExtractor={(post) => post.id}
+                keyExtractor={keyExtractorPost}
                 scrollEnabled={false}
               />
             </>
@@ -173,78 +168,40 @@ export default function SearchScreen() {
   );
 }
 
-const createStyles = (colors: {
-  background: string;
-  card: string;
-  border: string;
-  text: string;
-  textSecondary: string;
-}) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: 12,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    color: colors.text,
-  },
-  results: {
-    padding: 20,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  resultItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  resultContent: {
-    flex: 1,
-  },
-  resultTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  resultSubtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
-  postResult: {
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  postCaption: {
-    fontSize: 14,
-    color: colors.text,
-    marginBottom: 4,
-  },
-  postCreator: {
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      padding: spacing.xl,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    results: {
+      padding: spacing.xl,
+    },
+    sectionTitle: {
+      marginBottom: spacing.md,
+      marginTop: spacing.sm,
+    },
+    resultItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    resultContent: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    postResult: {
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      gap: spacing.xs,
+    },
+  });

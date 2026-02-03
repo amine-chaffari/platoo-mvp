@@ -1,3 +1,6 @@
+/**
+ * User/Profile types
+ */
 export interface User {
   id: string;
   email: string;
@@ -12,11 +15,16 @@ export interface User {
   updated_at: string;
 }
 
+/**
+ * Post types
+ */
+export type MediaType = 'image' | 'video';
+
 export interface Post {
   id: string;
   creator_id: string;
   media_url: string;
-  media_type: 'image' | 'video';
+  media_type: MediaType;
   caption?: string;
   is_premium: boolean;
   likes_count: number;
@@ -26,17 +34,38 @@ export interface Post {
   creator?: User;
 }
 
+/**
+ * Comment types
+ */
+export interface Comment {
+  id: string;
+  post_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  updated_at?: string;
+  user?: User;
+}
+
+/**
+ * Subscription types
+ */
+export type SubscriptionStatus = 'active' | 'canceled' | 'past_due';
+
 export interface Subscription {
   id: string;
   subscriber_id: string;
   creator_id: string;
   stripe_subscription_id: string;
-  status: 'active' | 'canceled' | 'past_due';
+  status: SubscriptionStatus;
   current_period_end: string;
   created_at: string;
   creator?: User;
 }
 
+/**
+ * Follow types
+ */
 export interface Follow {
   id: string;
   follower_id: string;
@@ -44,24 +73,5 @@ export interface Follow {
   created_at: string;
 }
 
-export type RootStackParamList = {
-  Auth: undefined;
-  Onboarding: undefined;
-  RoleSelection: undefined;
-  Main: undefined;
-  Login: undefined;
-  Signup: { role?: 'user' | 'creator' };
-  CreatePost: { type?: 'photo' | 'video' | 'recipe' };
-  CreatorProfile: { userId: string };
-  UserProfile: { userId: string };
-  Search: undefined;
-  PostDetail: { postId: string };
-};
-
-export type MainTabParamList = {
-  Home: undefined;
-  Discover: undefined;
-  Create: undefined;
-  Subscriptions: undefined;
-  Profile: undefined;
-};
+// Re-export navigation types
+export type { RootStackParamList, MainTabParamList } from './navigation';
