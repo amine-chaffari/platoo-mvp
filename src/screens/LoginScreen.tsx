@@ -15,15 +15,17 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { signIn } from '../services/supabase';
 import { RootStackParamList } from '../types';
-import { Colors } from '../constants/colors';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function LoginScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const colors = useThemeColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const screenStyles = createStyles(colors);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -42,28 +44,28 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={screenStyles.container}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
+        style={screenStyles.keyboardView}
       >
-        <View style={styles.header}>
+        <View style={screenStyles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={24} color={Colors.text} />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.content}>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Sign in to continue</Text>
+        <View style={screenStyles.content}>
+          <Text style={screenStyles.title}>Welcome back</Text>
+          <Text style={screenStyles.subtitle}>Sign in to continue</Text>
 
-          <View style={styles.form}>
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Email</Text>
+          <View style={screenStyles.form}>
+            <View style={screenStyles.inputContainer}>
+              <Text style={screenStyles.label}>Email</Text>
               <TextInput
-                style={styles.input}
+                style={screenStyles.input}
                 placeholder="Enter your email"
-                placeholderTextColor={Colors.textSecondary}
+                placeholderTextColor={colors.textSecondary}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -72,12 +74,12 @@ export default function LoginScreen() {
               />
             </View>
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Password</Text>
+            <View style={screenStyles.inputContainer}>
+              <Text style={screenStyles.label}>Password</Text>
               <TextInput
-                style={styles.input}
+                style={screenStyles.input}
                 placeholder="Enter your password"
-                placeholderTextColor={Colors.textSecondary}
+                placeholderTextColor={colors.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
@@ -86,20 +88,20 @@ export default function LoginScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.button, loading && styles.buttonDisabled]}
+              style={[screenStyles.button, loading && screenStyles.buttonDisabled]}
               onPress={handleLogin}
               disabled={loading}
             >
-              <Text style={styles.buttonText}>
+              <Text style={screenStyles.buttonText}>
                 {loading ? 'Signing in...' : 'Sign in'}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.signupLink}
+              style={screenStyles.signupLink}
               onPress={() => navigation.navigate('Signup')}
             >
-              <Text style={styles.signupLinkText}>
+              <Text style={screenStyles.signupLinkText}>
                 Don't have an account? Sign up
               </Text>
             </TouchableOpacity>
@@ -110,10 +112,17 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  primary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -129,12 +138,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: 40,
   },
   form: {
@@ -146,19 +155,19 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   input: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   button: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -168,7 +177,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: Colors.background,
+    color: colors.background,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -178,6 +187,6 @@ const styles = StyleSheet.create({
   },
   signupLinkText: {
     fontSize: 14,
-    color: Colors.primary,
+    color: colors.primary,
   },
 });

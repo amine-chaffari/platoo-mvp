@@ -13,13 +13,14 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../services/supabase';
 import { User, Post } from '../types';
-import { Colors } from '../constants/colors';
 import { RootStackParamList } from '../types';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SearchScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const colors = useThemeColors();
   const [searchQuery, setSearchQuery] = useState('');
   const [creators, setCreators] = useState<User[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -97,103 +98,101 @@ export default function SearchScreen() {
     }
   };
 
+  const screenStyles = createStyles(colors);
+
   const renderCreator = ({ item }: { item: User }) => (
     <TouchableOpacity
-      style={styles.resultItem}
+      style={screenStyles.resultItem}
       onPress={() => navigation.navigate('CreatorProfile', { userId: item.id })}
     >
-      <View style={styles.resultContent}>
-        <Text style={styles.resultTitle}>{item.username}</Text>
-        <Text style={styles.resultSubtitle}>{item.bio || 'Food creator'}</Text>
+      <View style={screenStyles.resultContent}>
+        <Text style={screenStyles.resultTitle}>{item.username}</Text>
+        <Text style={screenStyles.resultSubtitle}>{item.bio || 'Food creator'}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
+      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
     </TouchableOpacity>
   );
 
   const renderPost = ({ item }: { item: Post }) => (
-    <TouchableOpacity style={styles.postResult}>
-      <Text style={styles.postCaption} numberOfLines={2}>
+    <TouchableOpacity style={screenStyles.postResult}>
+      <Text style={screenStyles.postCaption} numberOfLines={2}>
         {item.caption}
       </Text>
-      <Text style={styles.postCreator}>by @{item.creator?.username}</Text>
+      <Text style={screenStyles.postCreator}>by @{item.creator?.username}</Text>
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.searchContainer}>
-          <Ionicons name="search" size={20} color={Colors.textSecondary} />
+    <SafeAreaView style={screenStyles.container}>
+      <View style={screenStyles.header}>
+        <View style={screenStyles.searchContainer}>
+          <Ionicons name="search" size={20} color={colors.textSecondary} />
           <TextInput
-            style={styles.searchInput}
+            style={screenStyles.searchInput}
             placeholder="Search creators, dishes, restaurants"
-            placeholderTextColor={Colors.textSecondary}
+            placeholderTextColor={colors.textSecondary}
             value={searchQuery}
             onChangeText={handleSearch}
             autoFocus
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => handleSearch('')}>
-              <Ionicons name="close-circle" size={20} color={Colors.textSecondary} />
+              <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
       </View>
 
       {searchQuery.length > 0 && (
-        <FlatList
-          data={[
-            { type: 'creators', data: creators },
-            { type: 'posts', data: posts },
-          ]}
-          renderItem={({ item }) => (
+        <View style={screenStyles.results}>
+          {creators.length > 0 && (
             <>
-              {item.type === 'creators' && item.data.length > 0 && (
-                <>
-                  <Text style={styles.sectionTitle}>Creators</Text>
-                  <FlatList
-                    data={item.data}
-                    renderItem={renderCreator}
-                    keyExtractor={(creator) => creator.id}
-                    scrollEnabled={false}
-                  />
-                </>
-              )}
-              {item.type === 'posts' && item.data.length > 0 && (
-                <>
-                  <Text style={styles.sectionTitle}>Posts</Text>
-                  <FlatList
-                    data={item.data}
-                    renderItem={renderPost}
-                    keyExtractor={(post) => post.id}
-                    scrollEnabled={false}
-                  />
-                </>
-              )}
+              <Text style={screenStyles.sectionTitle}>Creators</Text>
+              <FlatList
+                data={creators}
+                renderItem={renderCreator}
+                keyExtractor={(creator) => creator.id}
+                scrollEnabled={false}
+              />
             </>
           )}
-          keyExtractor={(item) => item.type}
-          contentContainerStyle={styles.results}
-        />
+          {posts.length > 0 && (
+            <>
+              <Text style={screenStyles.sectionTitle}>Posts</Text>
+              <FlatList
+                data={posts}
+                renderItem={renderPost}
+                keyExtractor={(post) => post.id}
+                scrollEnabled={false}
+              />
+            </>
+          )}
+        </View>
       )}
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 12,
     gap: 8,
@@ -201,7 +200,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
   },
   results: {
     padding: 20,
@@ -209,7 +208,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 12,
     marginTop: 8,
   },
@@ -219,7 +218,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   resultContent: {
     flex: 1,
@@ -227,25 +226,25 @@ const styles = StyleSheet.create({
   resultTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   resultSubtitle: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   postResult: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   postCaption: {
     fontSize: 14,
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   postCreator: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
 });

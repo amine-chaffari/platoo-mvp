@@ -16,7 +16,7 @@ import { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { signUp } from '../services/supabase';
 import { RootStackParamList } from '../types';
-import { Colors } from '../constants/colors';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type RoutePropType = RouteProp<RootStackParamList, 'Signup'>;
@@ -24,10 +24,12 @@ type RoutePropType = RouteProp<RootStackParamList, 'Signup'>;
 export default function SignupScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RoutePropType>();
+  const colors = useThemeColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
+  const screenStyles = createStyles(colors);
 
   const role = route.params?.role || 'user';
 
@@ -49,30 +51,30 @@ export default function SignupScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={screenStyles.container}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
+        style={screenStyles.keyboardView}
       >
-        <View style={styles.header}>
+        <View style={screenStyles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={24} color={Colors.text} />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.content}>
-          <Text style={styles.title}>Create account</Text>
-          <Text style={styles.subtitle}>
+        <View style={screenStyles.content}>
+          <Text style={screenStyles.title}>Create account</Text>
+          <Text style={screenStyles.subtitle}>
             {role === 'creator' ? 'Start sharing your food content' : 'Join the food community'}
           </Text>
 
-          <View style={styles.form}>
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Username</Text>
+          <View style={screenStyles.form}>
+            <View style={screenStyles.inputContainer}>
+              <Text style={screenStyles.label}>Username</Text>
               <TextInput
-                style={styles.input}
+                style={screenStyles.input}
                 placeholder="Choose a username"
-                placeholderTextColor={Colors.textSecondary}
+                placeholderTextColor={colors.textSecondary}
                 value={username}
                 onChangeText={setUsername}
                 autoCapitalize="none"
@@ -80,12 +82,12 @@ export default function SignupScreen() {
               />
             </View>
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Email</Text>
+            <View style={screenStyles.inputContainer}>
+              <Text style={screenStyles.label}>Email</Text>
               <TextInput
-                style={styles.input}
+                style={screenStyles.input}
                 placeholder="Enter your email"
-                placeholderTextColor={Colors.textSecondary}
+                placeholderTextColor={colors.textSecondary}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -94,12 +96,12 @@ export default function SignupScreen() {
               />
             </View>
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Password</Text>
+            <View style={screenStyles.inputContainer}>
+              <Text style={screenStyles.label}>Password</Text>
               <TextInput
-                style={styles.input}
+                style={screenStyles.input}
                 placeholder="Create a password"
-                placeholderTextColor={Colors.textSecondary}
+                placeholderTextColor={colors.textSecondary}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
@@ -108,20 +110,20 @@ export default function SignupScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.button, loading && styles.buttonDisabled]}
+              style={[screenStyles.button, loading && screenStyles.buttonDisabled]}
               onPress={handleSignup}
               disabled={loading}
             >
-              <Text style={styles.buttonText}>
+              <Text style={screenStyles.buttonText}>
                 {loading ? 'Creating account...' : 'Sign up'}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.loginLink}
+              style={screenStyles.loginLink}
               onPress={() => navigation.navigate('Login')}
             >
-              <Text style={styles.loginLinkText}>
+              <Text style={screenStyles.loginLinkText}>
                 Already have an account? Log in
               </Text>
             </TouchableOpacity>
@@ -132,10 +134,17 @@ export default function SignupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  primary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -151,12 +160,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: 40,
   },
   form: {
@@ -168,19 +177,19 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   input: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   button: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -190,7 +199,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: Colors.background,
+    color: colors.background,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -200,6 +209,6 @@ const styles = StyleSheet.create({
   },
   loginLinkText: {
     fontSize: 14,
-    color: Colors.primary,
+    color: colors.primary,
   },
 });

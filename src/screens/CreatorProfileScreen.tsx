@@ -14,8 +14,8 @@ import { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../services/supabase';
 import { User, Post } from '../types';
-import { Colors } from '../constants/colors';
 import { RootStackParamList } from '../types';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type RoutePropType = RouteProp<RootStackParamList, 'CreatorProfile'>;
@@ -24,6 +24,7 @@ export default function CreatorProfileScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RoutePropType>();
   const { userId } = route.params;
+  const colors = useThemeColors();
 
   const [creator, setCreator] = useState<User | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -129,82 +130,87 @@ export default function CreatorProfileScreen() {
     navigation.goBack();
   };
 
-  const renderPost = ({ item }: { item: Post }) => (
-    <TouchableOpacity style={styles.postItem}>
+  const renderPost = ({ item }: { item: Post }) => {
+    const screenStyles = createStyles(colors);
+    return (
+    <TouchableOpacity style={screenStyles.postItem}>
       <Image
         source={{ uri: item.media_url || 'https://via.placeholder.com/120' }}
-        style={styles.postImage}
+        style={screenStyles.postImage}
       />
       {item.is_premium && !isSubscribed && (
-        <View style={styles.lockOverlay}>
-          <Ionicons name="lock-closed" size={20} color={Colors.background} />
+        <View style={screenStyles.lockOverlay}>
+          <Ionicons name="lock-closed" size={20} color={colors.background} />
         </View>
       )}
     </TouchableOpacity>
-  );
+    );
+  };
 
   if (!creator) {
+    const screenStyles = createStyles(colors);
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={screenStyles.container}>
         <Text>Loading...</Text>
       </SafeAreaView>
     );
   }
+  const screenStyles = createStyles(colors);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={screenStyles.container}>
+      <View style={screenStyles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={Colors.text} />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{creator.username}</Text>
-        <View style={styles.placeholder} />
+        <Text style={screenStyles.headerTitle}>{creator.username}</Text>
+        <View style={screenStyles.placeholder} />
       </View>
 
-      <View style={styles.profileSection}>
+      <View style={screenStyles.profileSection}>
         <Image
           source={{ uri: creator.avatar_url || 'https://via.placeholder.com/80' }}
-          style={styles.avatar}
+          style={screenStyles.avatar}
         />
-        <View style={styles.stats}>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>{posts.length}</Text>
-            <Text style={styles.statLabel}>Posts</Text>
+        <View style={screenStyles.stats}>
+          <View style={screenStyles.statItem}>
+            <Text style={screenStyles.statNumber}>{posts.length}</Text>
+            <Text style={screenStyles.statLabel}>Posts</Text>
           </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Followers</Text>
+          <View style={screenStyles.statItem}>
+            <Text style={screenStyles.statNumber}>0</Text>
+            <Text style={screenStyles.statLabel}>Followers</Text>
           </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Following</Text>
+          <View style={screenStyles.statItem}>
+            <Text style={screenStyles.statNumber}>0</Text>
+            <Text style={screenStyles.statLabel}>Following</Text>
           </View>
         </View>
       </View>
 
-      <View style={styles.profileInfo}>
-        <Text style={styles.name}>{creator.full_name || creator.username}</Text>
-        <Text style={styles.bio}>{creator.bio || 'No bio yet'}</Text>
+      <View style={screenStyles.profileInfo}>
+        <Text style={screenStyles.name}>{creator.full_name || creator.username}</Text>
+        <Text style={screenStyles.bio}>{creator.bio || 'No bio yet'}</Text>
         {creator.subscription_price && (
-          <Text style={styles.price}>
+          <Text style={screenStyles.price}>
             ${creator.subscription_price.toFixed(2)}/month
           </Text>
         )}
-        <View style={styles.actions}>
+        <View style={screenStyles.actions}>
           <TouchableOpacity
-            style={[styles.button, styles.followButton]}
+            style={[screenStyles.button, screenStyles.followButton]}
             onPress={() => setIsFollowing(!isFollowing)}
           >
-            <Text style={styles.followButtonText}>
+            <Text style={screenStyles.followButtonText}>
               {isFollowing ? 'Following' : 'Follow'}
             </Text>
           </TouchableOpacity>
           {creator.is_creator && creator.subscription_price && (
             <TouchableOpacity
-              style={[styles.button, styles.subscribeButton]}
+              style={[screenStyles.button, screenStyles.subscribeButton]}
               onPress={handleSubscribe}
             >
-              <Text style={styles.subscribeButtonText}>
+              <Text style={screenStyles.subscribeButtonText}>
                 {isSubscribed ? 'Subscribed' : 'Subscribe'}
               </Text>
             </TouchableOpacity>
@@ -212,15 +218,15 @@ export default function CreatorProfileScreen() {
         </View>
       </View>
 
-      <View style={styles.tabs}>
-        <TouchableOpacity style={[styles.tab, styles.tabActive]}>
-          <Ionicons name="grid" size={24} color={Colors.primary} />
+      <View style={screenStyles.tabs}>
+        <TouchableOpacity style={[screenStyles.tab, screenStyles.tabActive]}>
+          <Ionicons name="grid" size={24} color={colors.primary} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="bookmark-outline" size={24} color={Colors.textSecondary} />
+        <TouchableOpacity style={screenStyles.tab}>
+          <Ionicons name="bookmark-outline" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="people-outline" size={24} color={Colors.textSecondary} />
+        <TouchableOpacity style={screenStyles.tab}>
+          <Ionicons name="people-outline" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -229,16 +235,23 @@ export default function CreatorProfileScreen() {
         renderItem={renderPost}
         keyExtractor={(item) => item.id}
         numColumns={3}
-        contentContainerStyle={styles.postsGrid}
+        contentContainerStyle={screenStyles.postsGrid}
       />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  primary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -249,7 +262,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   placeholder: {
     width: 24,
@@ -277,12 +290,12 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   profileInfo: {
     paddingHorizontal: 20,
@@ -291,19 +304,19 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   bio: {
     fontSize: 14,
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 8,
     lineHeight: 20,
   },
   price: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.primary,
+    color: colors.primary,
     marginBottom: 12,
   },
   actions: {
@@ -317,26 +330,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   followButton: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
   },
   followButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   subscribeButton: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   subscribeButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.background,
+    color: colors.background,
   },
   tabs: {
     flexDirection: 'row',
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   tab: {
     flex: 1,
@@ -345,7 +358,7 @@ const styles = StyleSheet.create({
   },
   tabActive: {
     borderBottomWidth: 2,
-    borderBottomColor: Colors.primary,
+    borderBottomColor: colors.primary,
   },
   postsGrid: {
     padding: 2,

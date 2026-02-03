@@ -55,6 +55,7 @@ export type RootStackParamList = {
   CreatorProfile: { userId: string };
   UserProfile: { userId: string };
   Search: undefined;
+  PostDetail: { postId: string };
 };
 
 export type MainTabParamList = {

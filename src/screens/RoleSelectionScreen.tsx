@@ -10,62 +10,72 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
-import { Colors } from '../constants/colors';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function RoleSelectionScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const colors = useThemeColors();
+  const screenStyles = createStyles(colors);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>What brings you here?</Text>
-        <Text style={styles.subtitle}>Choose how you'd like to use Platoo</Text>
+    <SafeAreaView style={screenStyles.container}>
+      <View style={screenStyles.content}>
+        <Text style={screenStyles.title}>What brings you here?</Text>
+        <Text style={screenStyles.subtitle}>Choose how you'd like to use Platoo</Text>
 
-        <View style={styles.optionsContainer}>
+        <View style={screenStyles.optionsContainer}>
           <TouchableOpacity
-            style={styles.optionCard}
+            style={screenStyles.optionCard}
             onPress={() => navigation.navigate('Signup', { role: 'user' })}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${Colors.primary}1A` }]}>
-              <Ionicons name="people" size={32} color={Colors.primary} />
+            <View style={[screenStyles.iconContainer, { backgroundColor: `${colors.primary}1A` }]}>
+              <Ionicons name="people" size={32} color={colors.primary} />
             </View>
-            <Text style={styles.optionTitle}>I'm here to explore food</Text>
-            <Text style={styles.optionDescription}>
+            <Text style={screenStyles.optionTitle}>I'm here to explore food</Text>
+            <Text style={screenStyles.optionDescription}>
               Discover creators, recipes, and food content
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.optionCard}
+            style={screenStyles.optionCard}
             onPress={() => navigation.navigate('Signup', { role: 'creator' })}
           >
-            <View style={[styles.iconContainer, { backgroundColor: `${Colors.accent}1A` }]}>
-              <Ionicons name="restaurant" size={32} color={Colors.accent} />
+            <View style={[screenStyles.iconContainer, { backgroundColor: `${colors.accent}1A` }]}>
+              <Ionicons name="restaurant" size={32} color={colors.accent} />
             </View>
-            <Text style={styles.optionTitle}>I'm a food creator</Text>
-            <Text style={styles.optionDescription}>
+            <Text style={screenStyles.optionTitle}>I'm a food creator</Text>
+            <Text style={screenStyles.optionDescription}>
               Share recipes, build your audience, and monetize
             </Text>
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity
-          style={styles.loginLink}
+          style={screenStyles.loginLink}
           onPress={() => navigation.navigate('Login')}
         >
-          <Text style={styles.loginLinkText}>Already have an account? Log in</Text>
+          <Text style={screenStyles.loginLinkText}>Already have an account? Log in</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  primary: string;
+  accent: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -75,12 +85,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: 40,
   },
   optionsContainer: {
@@ -88,11 +98,11 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   optionCard: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
     borderRadius: 16, // rounded-2xl equivalent
     padding: 32,
     borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -110,13 +120,13 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
     textAlign: 'center',
   },
   optionDescription: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -126,6 +136,6 @@ const styles = StyleSheet.create({
   },
   loginLinkText: {
     fontSize: 14,
-    color: Colors.primary,
+    color: colors.primary,
   },
 });

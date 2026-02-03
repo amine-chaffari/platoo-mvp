@@ -11,9 +11,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../services/supabase';
 import { Subscription } from '../types';
-import { Colors } from '../constants/colors';
+import Header from '../components/Header';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 export default function SubscriptionsScreen() {
+  const colors = useThemeColors();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -94,50 +96,50 @@ export default function SubscriptionsScreen() {
     });
   };
 
+  const screenStyles = createStyles(colors);
+
   const renderSubscription = ({ item }: { item: Subscription }) => (
-    <View style={styles.subscriptionCard}>
+    <View style={screenStyles.subscriptionCard}>
       <Image
         source={{ uri: item.creator?.avatar_url || 'https://via.placeholder.com/60' }}
-        style={styles.avatar}
+        style={screenStyles.avatar}
       />
-      <View style={styles.subscriptionInfo}>
-        <Text style={styles.creatorName}>
+      <View style={screenStyles.subscriptionInfo}>
+        <Text style={screenStyles.creatorName}>
           {item.creator?.full_name || item.creator?.username || 'Unknown'}
         </Text>
-        <Text style={styles.creatorHandle}>
+        <Text style={screenStyles.creatorHandle}>
           @{item.creator?.username || 'unknown'}
         </Text>
-        <View style={styles.subscriptionDetails}>
-          <View style={styles.detailRow}>
-            <Ionicons name="cash" size={16} color={Colors.textSecondary} />
-            <Text style={styles.detailText}>
+        <View style={screenStyles.subscriptionDetails}>
+          <View style={screenStyles.detailRow}>
+            <Ionicons name="cash" size={16} color={colors.textSecondary} />
+            <Text style={screenStyles.detailText}>
               ${item.creator?.subscription_price?.toFixed(2) || '0.00'}/month
             </Text>
           </View>
-          <View style={styles.detailRow}>
-            <Ionicons name="calendar" size={16} color={Colors.textSecondary} />
-            <Text style={styles.detailText}>
+          <View style={screenStyles.detailRow}>
+            <Ionicons name="calendar" size={16} color={colors.textSecondary} />
+            <Text style={screenStyles.detailText}>
               Renews {formatDate(item.current_period_end)}
             </Text>
           </View>
         </View>
-        <TouchableOpacity style={styles.manageButton}>
-          <Text style={styles.manageButtonText}>Manage subscription</Text>
+        <TouchableOpacity style={screenStyles.manageButton}>
+          <Text style={screenStyles.manageButtonText}>Manage subscription</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Subscriptions</Text>
-      </View>
+    <SafeAreaView style={screenStyles.container}>
+      <Header title="Subscriptions" />
       {subscriptions.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Ionicons name="tv-outline" size={64} color={Colors.textSecondary} />
-          <Text style={styles.emptyText}>No active subscriptions</Text>
-          <Text style={styles.emptySubtext}>
+        <View style={screenStyles.emptyState}>
+          <Ionicons name="tv-outline" size={64} color={colors.textSecondary} />
+          <Text style={screenStyles.emptyText}>No active subscriptions</Text>
+          <Text style={screenStyles.emptySubtext}>
             Subscribe to creators to unlock premium content
           </Text>
         </View>
@@ -146,39 +148,36 @@ export default function SubscriptionsScreen() {
           data={subscriptions}
           renderItem={renderSubscription}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={screenStyles.listContent}
         />
       )}
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  primary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
-  },
-  header: {
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
+    backgroundColor: colors.background,
   },
   listContent: {
     padding: 20,
   },
   subscriptionCard: {
     flexDirection: 'row',
-    backgroundColor: Colors.background,
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   avatar: {
     width: 60,
@@ -192,12 +191,12 @@ const styles = StyleSheet.create({
   creatorName: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   creatorHandle: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: 12,
   },
   subscriptionDetails: {
@@ -211,14 +210,14 @@ const styles = StyleSheet.create({
   },
   detailText: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   manageButton: {
     marginTop: 8,
   },
   manageButtonText: {
     fontSize: 14,
-    color: Colors.primary,
+    color: colors.primary,
     fontWeight: '500',
   },
   emptyState: {
@@ -230,13 +229,13 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtext: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 });

@@ -13,13 +13,17 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase, getCurrentUser } from '../services/supabase';
 import { Post, User } from '../types';
-import { Colors } from '../constants/colors';
 import { RootStackParamList } from '../types';
+import Header from '../components/Header';
+import { useTheme } from '../contexts/ThemeContext';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function ProfileScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const { isDark, toggleTheme } = useTheme();
+  const colors = useThemeColors();
   const [user, setUser] = useState<User | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -120,19 +124,27 @@ export default function ProfileScreen() {
     </TouchableOpacity>
   );
 
+  const styles = createStyles(colors);
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.username}>{user?.username || 'username'}</Text>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity>
-            <Ionicons name="moon-outline" size={24} color={Colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.settingsIcon}>
-            <Ionicons name="settings-outline" size={24} color={Colors.text} />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <Header
+        title={user?.username || 'username'}
+        rightComponent={
+          <View style={styles.headerIcons}>
+            <TouchableOpacity onPress={toggleTheme} activeOpacity={0.7}>
+              <Ionicons
+                name={isDark ? 'sunny' : 'moon-outline'}
+                size={24}
+                color={colors.text}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.settingsIcon} activeOpacity={0.7}>
+              <Ionicons name="settings-outline" size={24} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+        }
+      />
 
       <View style={styles.profileSection}>
         <Image
@@ -167,13 +179,13 @@ export default function ProfileScreen() {
 
       <View style={styles.tabs}>
         <TouchableOpacity style={[styles.tab, styles.tabActive]}>
-          <Ionicons name="grid" size={24} color={Colors.primary} />
+          <Ionicons name="grid" size={24} color={colors.primary} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.tab}>
-          <Ionicons name="bookmark-outline" size={24} color={Colors.textSecondary} />
+          <Ionicons name="bookmark-outline" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.tab}>
-          <Ionicons name="people-outline" size={24} color={Colors.textSecondary} />
+          <Ionicons name="people-outline" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -188,24 +200,18 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  text: string;
+  textSecondary: string;
+  card: string;
+  border: string;
+  muted: string;
+  primary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.card,
-  },
-  username: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: Colors.text,
+    backgroundColor: colors.background,
   },
   headerIcons: {
     flexDirection: 'row',
@@ -220,7 +226,7 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 24,
     alignItems: 'center',
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
   },
   avatar: {
     width: 80,
@@ -239,33 +245,33 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   profileInfo: {
     paddingHorizontal: 24,
     paddingTop: 16,
     paddingBottom: 16,
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
   },
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   bio: {
     fontSize: 14,
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 12,
     lineHeight: 20,
   },
   editButton: {
-    backgroundColor: Colors.muted,
+    backgroundColor: colors.muted,
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: 12, // rounded-xl
@@ -275,13 +281,13 @@ const styles = StyleSheet.create({
   editButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   tabs: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.card,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
   tab: {
     flex: 1,
@@ -294,7 +300,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabActive: {
-    borderBottomColor: Colors.primary,
+    borderBottomColor: colors.primary,
   },
   postsGrid: {
     padding: 1,

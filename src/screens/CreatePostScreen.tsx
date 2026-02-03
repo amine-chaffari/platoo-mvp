@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   TextInput,
   Switch,
   Alert,
+  Platform,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -16,7 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase, getCurrentUser } from '../services/supabase';
 import { RootStackParamList } from '../types';
-import { Colors } from '../constants/colors';
+import WebFileInput from '../components/WebFileInput';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type RoutePropType = RouteProp<RootStackParamList, 'CreatePost'>;
@@ -25,12 +28,17 @@ export default function CreatePostScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RoutePropType>();
   const postType = route.params?.type || 'photo';
+  const colors = useThemeColors();
+  const isWeb = Platform.OS === 'web';
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputTriggerRef = useRef<(() => void) | null>(null);
 
   const [mediaUri, setMediaUri] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [isPremium, setIsPremium] = useState(false);
   const [uploading, setUploading] = useState(false);
 
+  // Mobile: Use ImagePicker
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: postType === 'video' ? ImagePicker.MediaTypeOptions.Videos : ImagePicker.MediaTypeOptions.Images,
@@ -40,6 +48,33 @@ export default function CreatePostScreen() {
 
     if (!result.canceled) {
       setMediaUri(result.assets[0].uri);
+    }
+  };
+
+  // Web: Handle file input
+  const handleFileSelect = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setMediaUri(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDragOver = (e: any) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: any) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      handleFileSelect(file);
     }
   };
 
@@ -114,68 +149,133 @@ export default function CreatePostScreen() {
     }
   };
 
+  const screenStyles = createStyles(colors);
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={screenStyles.container}>
+      <View style={screenStyles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="close" size={24} color={Colors.text} />
+          <Ionicons name="close" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
+        <Text style={screenStyles.headerTitle}>
           New {postType === 'photo' ? 'Photo' : postType === 'video' ? 'Video' : 'Recipe'}
         </Text>
         <TouchableOpacity
           onPress={handlePublish}
           disabled={uploading}
-          style={uploading && styles.disabledButton}
+          style={uploading && screenStyles.disabledButton}
         >
-          <Text style={[styles.publishButton, uploading && styles.disabledText]}>
+          <Text style={[screenStyles.publishButton, uploading && screenStyles.disabledText]}>
             {uploading ? 'Publishing...' : 'Publish'}
           </Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.content}>
-        <TouchableOpacity
-          style={styles.uploadArea}
-          onPress={pickImage}
-          disabled={!!mediaUri}
-        >
-          {mediaUri ? (
-            <Text style={styles.uploadedText}>Media selected</Text>
-          ) : (
-            <>
-              <Ionicons name="camera" size={48} color={Colors.textSecondary} />
-              <Text style={styles.uploadText}>
-                Tap to upload {postType === 'video' ? 'video' : 'image'}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
+      <View style={screenStyles.content}>
+        {/* Web: File input with drag-and-drop */}
+        {isWeb ? (
+          <View
+            style={[
+              screenStyles.uploadArea,
+              isDragging && screenStyles.uploadAreaDragging,
+              mediaUri && screenStyles.uploadAreaFilled,
+            ]}
+            {...(Platform.OS === 'web' ? {
+              // @ts-ignore - Web-only drag handlers
+              onDragOver: handleDragOver,
+              onDragLeave: handleDragLeave,
+              onDrop: handleDrop,
+            } : {})}
+          >
+            <WebFileInput
+              accept={postType === 'video' ? 'video/*' : 'image/*'}
+              onFileSelect={handleFileSelect}
+              triggerRef={fileInputTriggerRef}
+            >
+              {mediaUri ? (
+                <View style={screenStyles.previewContainer}>
+                  {postType === 'video' ? (
+                    // @ts-ignore - Web-only HTML element
+                    <video
+                      src={mediaUri}
+                      style={screenStyles.previewMedia}
+                      controls
+                    />
+                  ) : (
+                    <Image source={{ uri: mediaUri }} style={screenStyles.previewMedia} />
+                  )}
+                  <TouchableOpacity
+                    style={screenStyles.removeButton}
+                    onPress={() => setMediaUri(null)}
+                  >
+                    <Ionicons name="close-circle" size={24} color={colors.error} />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View style={screenStyles.uploadContent}>
+                  <Ionicons name="cloud-upload-outline" size={64} color={isDragging ? colors.primary : colors.textSecondary} />
+                  <Text style={[screenStyles.uploadText, isDragging && screenStyles.uploadTextActive]}>
+                    {isDragging ? 'Drop file here' : 'Drag & drop or click to upload'}
+                  </Text>
+                  <Text style={screenStyles.uploadHint}>
+                    {postType === 'video' ? 'MP4, MOV, AVI up to 100MB' : 'JPG, PNG, GIF up to 10MB'}
+                  </Text>
+                </View>
+              )}
+            </WebFileInput>
+          </View>
+        ) : (
+          /* Mobile: Use TouchableOpacity with ImagePicker */
+          <TouchableOpacity
+            style={screenStyles.uploadArea}
+            onPress={pickImage}
+            disabled={!!mediaUri}
+          >
+            {mediaUri ? (
+              <View style={screenStyles.previewContainer}>
+                <Image source={{ uri: mediaUri }} style={screenStyles.previewMedia} />
+                <TouchableOpacity
+                  style={screenStyles.removeButton}
+                  onPress={() => setMediaUri(null)}
+                >
+                  <Ionicons name="close-circle" size={24} color={colors.error} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                <Ionicons name="camera" size={48} color={colors.textSecondary} />
+                <Text style={screenStyles.uploadText}>
+                  Tap to upload {postType === 'video' ? 'video' : 'image'}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
 
-        <View style={styles.form}>
-          <Text style={styles.label}>Caption</Text>
+        <View style={screenStyles.form}>
+          <Text style={screenStyles.label}>Caption</Text>
           <TextInput
-            style={styles.captionInput}
+            style={screenStyles.captionInput}
             placeholder="Write a caption..."
-            placeholderTextColor={Colors.textSecondary}
+            placeholderTextColor={colors.textSecondary}
             value={caption}
             onChangeText={setCaption}
             multiline
             numberOfLines={4}
           />
 
-          <View style={styles.premiumSection}>
-            <View style={styles.premiumInfo}>
-              <Text style={styles.premiumTitle}>Subscribers Only</Text>
-              <Text style={styles.premiumDescription}>
+          <View style={screenStyles.premiumSection}>
+            <View style={screenStyles.premiumInfo}>
+              <Text style={screenStyles.premiumTitle}>Subscribers Only</Text>
+              <Text style={screenStyles.premiumDescription}>
                 Only subscribers can view
               </Text>
             </View>
             <Switch
               value={isPremium}
               onValueChange={setIsPremium}
-              trackColor={{ false: Colors.border, true: Colors.primary }}
-              thumbColor={Colors.background}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.background}
             />
           </View>
         </View>
@@ -184,10 +284,19 @@ export default function CreatePostScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  card: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  inputBackground: string;
+  primary: string;
+  error: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -195,23 +304,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   publishButton: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.primary,
+    color: colors.primary,
   },
   disabledButton: {
     opacity: 0.5,
   },
   disabledText: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   content: {
     flex: 1,
@@ -221,23 +330,64 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
     borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderStyle: 'dashed',
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
+    position: 'relative',
+  },
+  uploadAreaDragging: {
+    borderColor: colors.primary,
+    backgroundColor: `${colors.primary}0A`,
+  },
+  uploadAreaFilled: {
+    borderStyle: 'solid',
+    borderColor: colors.border,
+  },
+  uploadContent: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
   },
   uploadText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  uploadedText: {
-    fontSize: 14,
-    color: Colors.primary,
+    marginTop: 16,
+    fontSize: 16,
+    color: colors.textSecondary,
     fontWeight: '500',
+    textAlign: 'center',
+  },
+  uploadTextActive: {
+    color: colors.primary,
+  },
+  uploadHint: {
+    marginTop: 8,
+    fontSize: 12,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  previewContainer: {
+    width: '100%',
+    height: '100%',
+    position: 'relative',
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  previewMedia: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover' as any,
+  },
+  removeButton: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: colors.background,
+    borderRadius: 20,
+    padding: 4,
   },
   form: {
     gap: 20,
@@ -245,18 +395,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
   },
   captionInput: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
     minHeight: 100,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   premiumSection: {
     flexDirection: 'row',
@@ -264,7 +414,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   premiumInfo: {
     flex: 1,
@@ -272,11 +422,11 @@ const styles = StyleSheet.create({
   premiumTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
     marginBottom: 4,
   },
   premiumDescription: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
 });

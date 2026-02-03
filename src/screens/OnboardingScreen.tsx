@@ -10,40 +10,46 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
-import { Colors } from '../constants/colors';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function OnboardingScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const colors = useThemeColors();
+  const screenStyles = createStyles(colors);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.logoContainer}>
-          <View style={styles.logo}>
-            <Ionicons name="restaurant" size={48} color={Colors.background} />
+    <SafeAreaView style={screenStyles.container}>
+      <View style={screenStyles.content}>
+        <View style={screenStyles.logoContainer}>
+          <View style={screenStyles.logo}>
+            <Ionicons name="restaurant" size={48} color={colors.background} />
           </View>
-          <Text style={styles.appName}>Platoo</Text>
-          <Text style={styles.tagline}>Follow food you love</Text>
+          <Text style={screenStyles.appName}>Platoo</Text>
+          <Text style={screenStyles.tagline}>Follow food you love</Text>
         </View>
 
         <TouchableOpacity
-          style={styles.continueButton}
+          style={screenStyles.continueButton}
           onPress={() => navigation.navigate('RoleSelection')}
           activeOpacity={0.8}
         >
-          <Text style={styles.continueButtonText}>Continue</Text>
+          <Text style={screenStyles.continueButtonText}>Continue</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: {
+  background: string;
+  primary: string;
+  textSecondary: string;
+}) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -61,7 +67,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 24, // rounded-3xl equivalent
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -73,17 +79,17 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: Colors.primary,
+    color: colors.primary,
     textAlign: 'center',
   },
   tagline: {
     fontSize: 20,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   continueButton: {
     width: '100%',
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 16,
     paddingHorizontal: 32,
     borderRadius: 12, // rounded-xl equivalent
@@ -96,7 +102,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   continueButtonText: {
-    color: Colors.background,
+    color: colors.background,
     fontSize: 16,
     fontWeight: '600',
   },
